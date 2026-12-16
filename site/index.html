@@ -57,7 +57,17 @@ button.sound.loading { opacity: .5; }
 button.sound svg { display: block; width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 button.sound[aria-pressed="false"] .waves, button.sound[aria-pressed="true"] .mute { display: none; }
 
+/* The way to what OpenMNOG changes, in the bottom right corner. */
+a.changes {
+  position: fixed; right: 16px; bottom: 16px; z-index: 2; padding: 9px 16px; text-decoration: none;
+  background: rgba(20, 16, 10, .55); border: 2px solid var(--ink); color: var(--ink); border-radius: 4px;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  font-size: 15px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+a.changes:hover, a.changes:focus-visible { background: rgba(20, 16, 10, .8); }
+a.changes:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 620px) {
+  a.changes { bottom: auto; top: 12px; right: auto; left: 12px; padding: 7px 12px; font-size: 14px; }
   h1 { left: 50%; top: 26%; }
   .get { left: 50%; top: auto; bottom: 6vh; }
 }
@@ -68,6 +78,7 @@ button.sound[aria-pressed="false"] .waves, button.sound[aria-pressed="true"] .mu
 <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound off">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/><path class="mute" d="m16 9 6 6m0-6-6 6"/></svg>
 </button>
+<a class="changes" href="features/">What was changed?</a>
 <div class="stage">
   <img class="scene" src="sky.svg" alt="">
   <div class="scene" id="bird"></div>

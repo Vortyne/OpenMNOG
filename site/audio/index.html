@@ -54,7 +54,17 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; fo
 nav a { color: var(--ink); text-decoration: none; text-shadow: 0 1px 3px var(--lava-shadow); white-space: nowrap; }
 nav a:hover { text-decoration: underline; }
 
+/* The way to what OpenMNOG changes, in the bottom right corner. */
+a.changes {
+  position: fixed; right: 16px; bottom: 16px; z-index: 2; padding: 9px 16px; text-decoration: none;
+  background: rgba(20, 16, 10, .55); border: 2px solid var(--ink); color: var(--ink); border-radius: 4px;
+  -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+  font-size: 15px; font-weight: 700; letter-spacing: .02em; box-shadow: 0 2px 8px rgba(0, 0, 0, .4);
+}
+a.changes:hover, a.changes:focus-visible { background: rgba(20, 16, 10, .8); }
+a.changes:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (max-width: 620px) {
+  a.changes { bottom: auto; top: 12px; right: auto; left: 12px; padding: 7px 12px; font-size: 14px; }
   h1 { left: 50%; top: 10vh; width: 70vw; }
   .get { top: auto; bottom: 6vh; }
   .note { white-space: normal; }
@@ -64,6 +74,7 @@ nav a:hover { text-decoration: underline; }
 </head>
 <body>
 <h1><img src="wordmark.svg" alt="OpenMNOG"><span>High Quality Audio Pack</span></h1>
+<a class="changes" href="../features/#audio">What was changed?</a>
 <div class="stage">
   <object class="scene" data="moat.svg" type="image/svg+xml" aria-hidden="true" tabindex="-1"></object>
   <div class="get">

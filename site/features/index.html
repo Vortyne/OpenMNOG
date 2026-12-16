@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What was changed? · OpenMNOG</title>
+<meta name="description" content="Everything OpenMNOG adds to the Mata Nui Online Game: widescreen, smooth motion, sharp redrawn artwork, high-quality sound, save slots, new settings, tweaks and fixes.">
+<style>
+:root {
+  --ink: #fff;
+  --soft: #d9d4c8;
+  --accent: #ffa31a;
+  --panel: rgba(16, 14, 12, .78);
+  --head: rgba(12, 11, 9, .82);
+  --line: rgba(255, 255, 255, .16);
+}
+/* Each tab's colours, taken from its scenery (Onu-Koro's stays black). */
+body[data-tab="overview"] { --panel: rgba(34, 42, 52, .80); --head: rgba(26, 33, 42, .86); --accent: #9fd6f2; --soft: #d5dde4; }
+body[data-tab="graphics"] { --panel: rgba(6, 50, 58, .80); --head: rgba(4, 40, 48, .86); --accent: #6fe3c2; --soft: #cfe7e4; }
+body[data-tab="gameplay"] { --panel: rgba(18, 48, 14, .82); --head: rgba(14, 38, 11, .87); --accent: #9be35a; --soft: #d6e6cc; }
+body[data-tab="audio"]    { --panel: rgba(16, 38, 84, .80); --head: rgba(12, 30, 68, .86); --accent: #a9d4ff; --soft: #d6e2f2; }
+body[data-tab="tweaks"]   { --panel: rgba(16, 14, 12, .80); --head: rgba(12, 11, 9, .86); --accent: #ffa31a; --soft: #d9d4c8; }
+body[data-tab="help"]     { --panel: rgba(72, 44, 16, .82); --head: rgba(58, 35, 12, .87); --accent: #ffd27a; --soft: #eadcc4; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 130px; }
+body { margin: 0; min-height: 100vh; background: #1b1a17; color: var(--ink); font: 16px/1.55 system-ui, "Segoe UI", Roboto, sans-serif; }
+
+/* Each tab's scenery, cropped to fill the window; the chosen one fades in over the last. */
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; }
+.backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+.backdrop img.shown { opacity: 1; }
+
+header { position: sticky; top: 0; z-index: 2; background: var(--head); transition: background-color .6s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.bar { max-width: 1480px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; min-height: 58px; }
+.bar img { height: 34px; width: auto; display: block; }
+.bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+.bar a.back { margin-left: auto; color: var(--soft); text-decoration: none; font-size: 14px; white-space: nowrap; }
+.bar a.back:hover { color: var(--ink); text-decoration: underline; }
+
+[role="tablist"] { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; align-self: stretch; align-items: stretch; }
+[role="tablist"]::-webkit-scrollbar { display: none; }
+[role="tab"] {
+  flex: 0 0 auto; padding: 16px 14px 13px; border: 0; border-bottom: 3px solid transparent; background: none;
+  color: var(--soft); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+[role="tab"]:hover { color: var(--ink); }
+[role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+[role="tab"]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+
+/* The scenery left clear above the text, so each tab opens on its place. */
+main { max-width: 1100px; margin: 0 auto; padding: clamp(90px, 34vh, 380px) 20px 60px; }
+section[role="tabpanel"] { background: var(--panel); transition: background-color .6s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 6px 30px rgba(0, 0, 0, .45); border: 1px solid var(--line); border-radius: 10px; padding: 28px clamp(18px, 4vw, 44px) 36px; }
+section[hidden] { display: none; }
+h2 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
+.lead { margin: 0 0 22px; color: var(--soft); font-size: 18px; }
+h3 { margin: 34px 0 8px; font-size: 21px; color: var(--accent); }
+h3:first-of-type { margin-top: 24px; }
+p { margin: 0 0 12px; }
+a { color: var(--accent); }
+ul { margin: 0 0 12px; padding-left: 22px; }
+li { margin: 4px 0; }
+code, kbd { font: 14px/1 ui-monospace, Consolas, monospace; }
+kbd { display: inline-block; padding: 3px 7px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: rgba(255, 255, 255, .08); white-space: nowrap; }
+code { padding: 2px 5px; border-radius: 3px; background: rgba(255, 255, 255, .1); }
+
+/* An option and what each of its choices does. */
+dl.options { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 6px 0 14px; }
+dl.options dt { font-weight: 700; }
+dl.options dd { margin: 0; color: var(--soft); }
+
+table { border-collapse: collapse; width: 100%; margin: 8px 0 14px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--soft); font-weight: 600; font-size: 14px; }
+
+figure { margin: 14px 0 18px; }
+figure img, figure video { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); background: #000; }
+figcaption { margin-top: 6px; color: var(--soft); font-size: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.pair figure { margin: 0; }
+.pair.small { max-width: 560px; }
+.listen .pair { max-width: 720px; }
+.listen audio { display: block; width: 100%; }
+.listen figcaption { margin-top: 4px; }
+figure.narrow { max-width: 804px; }
+.side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.side figure { margin-top: 4px; }
+
+/* The overview's way into the other tabs. */
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin: 10px 0 4px; }
+.cards a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: rgba(255, 255, 255, .05); color: var(--ink); text-decoration: none; }
+.cards a:hover, .cards a:focus-visible { background: rgba(255, 255, 255, .11); border-color: var(--accent); }
+.cards strong { display: block; color: var(--accent); }
+.cards span { color: var(--soft); font-size: 14px; }
+.note { padding: 10px 14px; border-left: 3px solid var(--accent); background: rgba(255, 255, 255, .07); border-radius: 0 6px 6px 0; }
+
+/* Not room for it all on one line: the tabs under the rest. */
+@media (max-width: 1240px) {
+  .bar { padding-top: 8px; }
+  [role="tablist"] { order: 3; flex-basis: 100%; margin: 0 -6px; }
+  [role="tab"] { padding: 8px 12px 11px; }
+}
+@media (max-width: 760px) {
+  .bar { padding-top: 8px; }
+  .bar img { height: 26px; }
+  .bar h1 { display: none; }
+  html { scroll-padding-top: 100px; }
+  .side, .pair { grid-template-columns: 1fr; }
+  dl.options { grid-template-columns: 1fr; gap: 0 0; }
+  dl.options dd { margin-bottom: 8px; }
+  h2 { font-size: 25px; }
+}
+@media (prefers-reduced-motion: reduce) { .backdrop img, header, section[role="tabpanel"] { transition: none; } }
+</style>
+</head>
+<body data-tab="overview">
+<div class="backdrop" aria-hidden="true">
+  <img data-tab="overview" alt="">
+  <img data-tab="graphics" alt="">
+  <img data-tab="gameplay" alt="">
+  <img data-tab="audio" alt="">
+  <img data-tab="tweaks" alt="">
+  <img data-tab="help" alt="">
+</div>
+
+<header>
+  <div class="bar">
+    <a href="../"><img src="../wordmark.svg" alt="OpenMNOG"></a>
+    <h1>What was changed?</h1>
+    <div role="tablist" aria-label="Features">
+      <button role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true">Overview</button>
+      <button role="tab" id="tab-graphics" aria-controls="panel-graphics" aria-selected="false" tabindex="-1">Graphics</button>
+      <button role="tab" id="tab-gameplay" aria-controls="panel-gameplay" aria-selected="false" tabindex="-1">Gameplay &amp; Controls</button>
+      <button role="tab" id="tab-audio" aria-controls="panel-audio" aria-selected="false" tabindex="-1">Audio</button>
+      <button role="tab" id="tab-tweaks" aria-controls="panel-tweaks" aria-selected="false" tabindex="-1">Tweaks</button>
+      <button role="tab" id="tab-help" aria-controls="panel-help" aria-selected="false" tabindex="-1">Help &amp; Fixes</button>
+    </div>
+    <a class="back" href="../">Back to the download</a>
+  </div>
+</header>
+
+<main>
+<!-- Overview -->
+<section role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
+  <h2>The Mata Nui Online Game, without Flash</h2>
+  <p class="lead">OpenMNOG is the whole Mata Nui Online Game (Templar Studios for LEGO, 2001) running as a program on
+  your computer, with no Flash, browser or emulator. Everything plays as it did, with the same mouse controls, and with
+  a lot added on top.</p>
+
+  <div class="cards">
+    <a href="#graphics"><strong>Graphics</strong><span>Widescreen, smooth motion and sharp redrawn pictures</span></a>
+    <a href="#gameplay"><strong>Gameplay &amp; Controls</strong><span>Keyboard controls, 12 save slots, Skip and speed options</span></a>
+    <a href="#audio"><strong>Audio</strong><span>Volume controls, high-quality sound and the chronicle's music</span></a>
+    <a href="#tweaks"><strong>Tweaks</strong><span>Optional fixes to names, colors and masks, from fans' patches and new ones</span></a>
+    <a href="#help"><strong>Help &amp; Fixes</strong><span>The in-game Help, fixed bugs and how to report one</span></a>
+  </div>
+
+  <h3>Getting started</h3>
+  <p><a href="../">Download the game</a> for your system and unpack the whole folder anywhere you like. Don't run it
+  from inside the zip: the program needs the <code>game</code> folder beside it.</p>
+  <table>
+    <tr><th>System</th><th>How to start it</th></tr>
+    <tr><td>Windows</td><td>Double-click <code>OpenMNOG.exe</code>. If Windows says "Windows protected your PC", click
+      <em>More info</em>, then <em>Run anyway</em>. The game isn't signed with a paid certificate, so Windows doesn't know it yet.</td></tr>
+    <tr><td>macOS</td><td>macOS blocks programs from outside the App Store until they're approved. Once, open Terminal in the
+      game's folder and run <code>xattr -dr com.apple.quarantine .</code> and then <code>codesign --force --deep -s - OpenMNOG</code>.
+      After that, start it with <code>./OpenMNOG</code>. Get the Apple silicon version for M1 and later Macs, or the Intel one for older Macs.</td></tr>
+    <tr><td>Linux</td><td>Unpack with <code>tar -xzf OpenMNOG-*-linux64.tar.gz</code>, then run <code>./OpenMNOG</code> in its folder.</td></tr>
+  </table>
+
+  <h3>The title screen</h3>
+  <div class="side">
+    <div>
+      <p>The game opens on the beach where it all begins, with the BIONICLE logo and the Beach Chant.</p>
+      <ul>
+        <li><strong>Continue</strong> picks up where you left off.</li>
+        <li><strong>New Game</strong> starts the island over in the chosen save slot.</li>
+        <li><strong>Settings</strong> holds every option on this page.</li>
+        <li><strong>Save Slot</strong> chooses one of 12 saves (see <a href="#gameplay">Gameplay</a>).</li>
+      </ul>
+      <p>If you'd rather go straight into the game, turn the title screen off under Settings &gt; Gameplay.</p>
+    </div>
+    <figure><img src="shots/title.webp" width="1280" height="720" alt="The title screen: the beach with two Toa canisters, the BIONICLE logo, and Continue, New Game, Exit, Settings and Save Slot buttons."><figcaption>The title screen.</figcaption></figure>
+  </div>
+
+  <h3>Language</h3>
+  <p>The game can be played in <strong>English</strong>, <strong>German</strong> or <strong>French</strong>: its
+  dialog, text and the voices' subtitles.
+  Choose under Settings &gt; Language.</p>
+
+  <h3>Your save</h3>
+  <p>The game saves by itself as you play. Saves are kept in <code>Documents\My Games\OpenMNOG</code> on Windows and
+  in <code>~/.config/OpenMNOG</code> on macOS and Linux, along with backups of the save file. To keep them somewhere
+  else, for example beside the game on a USB stick, set <code>Folder</code> in <code>OpenMNOG.ini</code> in the game's folder.</p>
+</section>
+
+<!-- Graphics -->
+<section role="tabpanel" id="panel-graphics" aria-labelledby="tab-graphics" hidden>
+  <h2>Graphics</h2>
+  <p class="lead">The same artwork, made to fill a modern screen and move smoothly. Every option here is under
+  Settings &gt; Graphics, and each one is described in the menu when you point at it.</p>
+  <figure><img src="shots/set-graphics.webp" width="1280" height="720" loading="lazy" alt="The Graphics settings menu: Fullscreen, Widescreen, Smoothing, Vectorize bitmaps, Loading screen and Textbox transparency."><figcaption>Settings &gt; Graphics.</figcaption></figure>
+
+  <h3>Widescreen</h3>
+  <p>The view fills a wide screen, showing the scenery beyond the edges of the original stage as far as each scene's
+  artwork reaches. Some skies and backdrops were extended so they reach the edges too. Turn it off for the original's shape.</p>
+  <figure><img src="shots/widescreen.webp" width="1280" height="720" loading="lazy" alt="Ga-Koro in widescreen. Dashed lines mark the narrower view the original showed, with the extra scenery on both sides shaded."><figcaption>Ga-Koro in widescreen. The dashed lines mark the original's view; the shaded sides are what widescreen adds.</figcaption></figure>
+
+  <h3>Smooth motion</h3>
+  <p>The original animated at 18 frames a second. OpenMNOG draws at your screen's refresh rate and smooths the motion between those frames.</p>
+  <dl class="options">
+    <dt>Off</dt><dd>Animation moves in steps, as the original did.</dd>
+    <dt>Partial</dt><dd>Motion is smoothed where it looks best. Panning and fades are always smooth.</dd>
+    <dt>Full</dt><dd>Everything is smoothed.</dd>
+  </dl>
+  <figure class="narrow"><video src="shots/smooth-pan.mp4" width="804" height="224" autoplay muted loop playsinline preload="metadata" aria-label="The Onu-Koro lava tunnel panning right and back side by side: on the left in steps with smooth motion off, on the right gliding with it on."></video><figcaption>Panning along the lava tunnel: Off on the left, smoothed on the right (60 frames a second).</figcaption></figure>
+
+  <h3>Vectorized pictures</h3>
+  <p>The original used a few photographic pictures (the sand, some skies, Mt. Ihu and others) that turn blurry when
+  scaled up. These are redrawn as vector art that stays sharp at any size. Sky backgrounds were upscaled instead, to keep their look.
+  Press <kbd>V</kbd> in the game to switch back and forth and compare.</p>
+  <div class="pair">
+    <figure><img src="shots/vec-off.webp" width="960" height="400" loading="lazy" alt="The beach sand as the original's photographic picture, soft and grainy."><figcaption>The original picture.</figcaption></figure>
+    <figure><img src="shots/vec-on.webp" width="960" height="400" loading="lazy" alt="The same sand redrawn as smooth vector art."><figcaption>Redrawn as vector art.</figcaption></figure>
+  </div>
+
+  <h3>Other options</h3>
+  <dl class="options">
+    <dt>Fullscreen</dt><dd>Fill the whole screen, or play in a window. <kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd> switch between them at any time.</dd>
+    <dt>Loading screen</dt><dd><strong>On</strong>: the fade and loading animation between scenes, as in the original. <strong>Slow</strong>: loading shows for at least 3 seconds. <strong>Off</strong>: go straight to the next scene.</dd>
+    <dt>Textbox transparency</dt><dd><strong>Normal</strong>: conversation boxes are see-through, as in the original. <strong>Low</strong>: much less see-through, for easier reading.</dd>
+  </dl>
+  <p>Small mistakes in the original artwork, like gaps, misplaced pieces and wrong colors, have been fixed throughout the game.</p>
+</section>
+
+<!-- Gameplay & Controls -->
+<section role="tabpanel" id="panel-gameplay" aria-labelledby="tab-gameplay" hidden>
+  <h2>Gameplay &amp; Controls</h2>
+  <p class="lead">The mouse works exactly as it always did. The keyboard, save slots and a few speed options are new.</p>
+
+  <h3>Keyboard controls</h3>
+  <table>
+    <tr><th>Key</th><th>Does</th></tr>
+    <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Look around (pan the view)</td></tr>
+    <tr><td><kbd>Left Shift</kbd></td><td>Turn around</td></tr>
+    <tr><td><kbd>Space</kbd></td><td>Continue a conversation</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Close the open window, or ask to quit</td></tr>
+    <tr><td><kbd>F11</kbd> or <kbd>Alt</kbd> + <kbd>Enter</kbd></td><td>Switch between fullscreen and a window</td></tr>
+    <tr><td><kbd>&lt;</kbd> / <kbd>&gt;</kbd></td><td>In a cutscene: go back or forward one frame (pauses it)</td></tr>
+    <tr><td><kbd>/</kbd> or <kbd>Pause</kbd></td><td>In a cutscene: pause or play on</td></tr>
+    <tr><td><kbd>V</kbd></td><td>Switch the vectorized pictures on or off, to compare with the original art</td></tr>
+  </table>
+
+  <h3>Save slots</h3>
+  <div class="side">
+    <div>
+      <p>There are <strong>12 save slots</strong>, each with a picture of where it was last saved, so several people
+      (or several playthroughs) can share one copy of the game. The game saves by itself as you go.</p>
+      <p>Open them with <strong>Save Slot</strong> on the title screen. Slot 1 holds a save from the original game, if you had one.</p>
+    </div>
+    <figure><img src="shots/slots.webp" width="1280" height="720" loading="lazy" alt="The Save Slots window showing slots 9 to 12, each with a small picture of Ga-Koro, Onu-Koro, the hive flight and Po-Koro, and its last save time."><figcaption>Save Slots, each with a picture of where it was left.</figcaption></figure>
+  </div>
+
+  <h3>Skipping cutscenes</h3>
+  <div class="side">
+    <div>
+      <p>Cutscenes have a small <strong>Skip</strong> button in the bottom-left corner of the bar. It's kept quiet on
+      purpose, so it doesn't tempt you to skip one you've never seen.</p>
+    </div>
+    <figure><img src="shots/skip.webp" width="1280" height="720" loading="lazy" alt="A cutscene of Matoro in the snow, with the small Skip button at the left end of the bar."><figcaption>The Skip button sits at the left end of the bar.</figcaption></figure>
+  </div>
+
+  <h3>Gameplay options</h3>
+  <figure><img src="shots/set-gameplay.webp" width="1280" height="720" loading="lazy" alt="The Gameplay settings menu: Dialog speed, Panning speed, Edge zone, Title screen, Timestamp and Progress."><figcaption>Settings &gt; Gameplay.</figcaption></figure>
+  <dl class="options">
+    <dt>Dialog speed</dt><dd>How fast conversations write out: <strong>Normal</strong> (the original's), <strong>Fast</strong> (twice as fast) or <strong>Instant</strong>.</dd>
+    <dt>Panning speed</dt><dd>How fast the view turns at the edge of a scene, from half the original's speed up to half again faster.</dd>
+    <dt>Edge zone</dt><dd>How near the edge of the screen the mouse turns the view. <strong>Off</strong> leaves it to the arrow keys and W A S D.</dd>
+    <dt>Title screen</dt><dd>Show the title screen at start, or go straight to where you left off.</dd>
+    <dt>Timestamp</dt><dd>The date the game believes it is. On the original site, parts of the island opened week by week; this decides which are open.</dd>
+    <dt>Progress</dt><dd>Your progress as a code: copy it to keep it or move it to another computer, or enter one to load it.</dd>
+  </dl>
+</section>
+
+<!-- Audio -->
+<section role="tabpanel" id="panel-audio" aria-labelledby="tab-audio" hidden>
+  <h2>Audio</h2>
+  <p class="lead">Separate volume controls, the game's sounds from their high-quality originals, and the chronicle's music in full.</p>
+  <div class="side">
+    <div>
+      <h3>Volume</h3>
+      <p>Settings &gt; Audio has a slider each for the <strong>Master</strong> volume, the <strong>Music</strong> and
+      the sound effects (<strong>SFX</strong>).</p>
+      <h3>High-quality audio</h3>
+      <p>Many of the game's sounds and its music were squeezed small to load quickly in 2001. Where the original,
+      full-quality recordings have been found, OpenMNOG can play those instead. Turn on <strong>High quality</strong> in
+      Settings &gt; Audio.</p>
+    </div>
+    <figure><img src="shots/set-audio.webp" width="1280" height="720" loading="lazy" alt="The Audio settings menu with Master, Music and SFX sliders and a High quality switch."><figcaption>Settings &gt; Audio.</figcaption></figure>
+  </div>
+  <p class="note">The high-quality files are a separate download, the <a href="../audio/">High Quality Audio Pack</a>,
+  so the game itself stays small. Put the file you downloaded in the game's folder, and the game offers to unpack it.
+  Without it, the High quality option tells you it's missing.</p>
+  <div class="listen">
+    <p>Listen to the difference: a servo whirring, played three times.</p>
+    <div class="pair">
+      <figure><audio controls preload="none" src="shots/servo-game.mp3"></audio><figcaption>As the game shipped it.</figcaption></figure>
+      <figure><audio controls preload="none" src="shots/servo-hq.mp3"></audio><figcaption>High quality.</figcaption></figure>
+    </div>
+  </div>
+
+  <h3>The chronicle's music</h3>
+  <p>Entries in the chronicle that have a soundtrack get a music button, which plays the full track in high quality.
+  Its Download button opens the folder with the track, so you can copy it to keep. Entries without music yet have the button greyed out.
+  The music also comes with the High Quality Audio Pack.</p>
+
+  <h3>Sounds that keep going</h3>
+  <p>In the original, some background sounds were set to repeat a fixed number of times, so waiting long enough in
+  one place made them stop: the whirring at Makuta's lair, for example, went silent after about 8 minutes. These now
+  loop until the game moves on, sounding exactly as before until then.</p>
+
+  <h3>Know where a sound comes from?</h3>
+  <p>Not every sound has a high-quality original yet. The <a href="../sounds/">sound list</a> plays every one that's
+  still missing in your browser. If you recognise one, <a href="https://github.com/Vortyne/OpenMNOG/issues/new?template=sound_found.yml">report where it comes from</a>
+  and it can be replaced.</p>
+</section>
+
+<!-- Tweaks -->
+<section role="tabpanel" id="panel-tweaks" aria-labelledby="tab-tweaks" hidden>
+  <h2>Tweaks</h2>
+  <p class="lead">Optional changes to the game's text and pictures, under Settings &gt; Tweaks. They're all off at first,
+  so the game starts out as the original was. Some come from fans' patches for the original game (MNOGIM, by Ontocron).</p>
+  <figure><img src="shots/set-tweaks.webp" width="1280" height="720" loading="lazy" alt="The Tweaks settings menu: Tohunga, Color consistency, Clone replacement, Pakari and Ruru, with pictures of the two Ruru variants beside it."><figcaption>Settings &gt; Tweaks. The Pakari and Ruru options show a picture of each choice beside the menu.</figcaption></figure>
+
+  <h3>Tohunga or Matoran</h3>
+  <p>The game calls the villagers <strong>Tohunga</strong>. Later BIONICLE stories called them <strong>Matoran</strong>;
+  choose which name the game's text uses.</p>
+
+  <h3>Color consistency</h3>
+  <p>Corrects characters' colors where the original shows them wrongly, from the MNOGIM patch. It also turns Kopaka's
+  mask the right way round in two side views where the original drew it mirrored.</p>
+  <div class="pair small">
+    <figure><img src="shots/kopaka-off.webp" width="550" height="420" loading="lazy" alt="Matoro in the snow wearing Kopaka's mask drawn mirrored, facing the wrong way."><figcaption>Off: the mask drawn mirrored.</figcaption></figure>
+    <figure><img src="shots/kopaka-on.webp" width="550" height="420" loading="lazy" alt="The same shot with the mask redrawn facing the right way."><figcaption>On: facing the right way.</figcaption></figure>
+  </div>
+  <div class="pair small">
+    <figure><img src="shots/colors-off.webp" width="720" height="504" loading="lazy" alt="The Ga-Koro astrologer at the sundial, the mask a pale silvery blue and the arm angled down."><figcaption>Off: the Ga-Koro astrologer as the original drew them.</figcaption></figure>
+    <figure><img src="shots/colors-on.webp" width="720" height="504" loading="lazy" alt="The same astrologer with the mask and body in matching Ga-Koro blues."><figcaption>On: matching colors.</figcaption></figure>
+  </div>
+
+  <h3>Clone replacement</h3>
+  <p>A few villagers were drawn as copies of others. With this on, they're redrawn to look like themselves, from the MNOGIM patch.</p>
+  <div class="pair small">
+    <figure><img src="shots/clones-off.webp" width="720" height="504" loading="lazy" alt="The Ta-Koro cable car guard, drawn as a copy of the gate guards in an orange mask."><figcaption>Off: the cable car guard, a copy of the gate guards.</figcaption></figure>
+    <figure><img src="shots/clones-on.webp" width="720" height="504" loading="lazy" alt="The same guard redrawn with a black mask and a different pose."><figcaption>On: a guard of their own.</figcaption></figure>
+  </div>
+
+  <h3>Pakari</h3>
+  <p>Several Pakari masks in the original were drawn wrongly. With this on, they're redrawn as the real mask looks.</p>
+  <div class="pair small">
+    <figure><img src="shots/pakari-original.webp" width="352" height="472" loading="lazy" alt="The Pakari as the original drew it."><figcaption>Off: as the original drew it.</figcaption></figure>
+    <figure><img src="shots/pakari-accurate.webp" width="368" height="489" loading="lazy" alt="The Pakari redrawn as the real mask looks."><figcaption>On: as the real mask looks.</figcaption></figure>
+  </div>
+
+  <h3>Ruru</h3>
+  <p>The original drew the Ruru mask two different ways. <strong>Original</strong> keeps each as it was;
+  <strong>Variant 1</strong> or <strong>Variant 2</strong> gives every Ruru the same one of the two.</p>
+  <div class="pair small">
+    <figure><img src="shots/ruru-variant-1.webp" width="306" height="380" loading="lazy" alt="Ruru, the first of the original's two designs."><figcaption>Variant 1.</figcaption></figure>
+    <figure><img src="shots/ruru-variant-2.webp" width="304" height="384" loading="lazy" alt="Ruru, the second of the original's two designs."><figcaption>Variant 2.</figcaption></figure>
+  </div>
+</section>
+
+<!-- Help & Fixes -->
+<section role="tabpanel" id="panel-help" aria-labelledby="tab-help" hidden>
+  <h2>Help &amp; Fixes</h2>
+  <p class="lead">The original's help pages, back inside the game, and bugs from 2001 put right.</p>
+
+  <h3>In-game Help</h3>
+  <div class="side">
+    <div>
+      <p>The <strong>?</strong> button on the bar opens the Help: the original support site's <strong>General</strong>,
+      <strong>Tips and Hints</strong> and <strong>Bionicle Decoder</strong> pages, rebuilt inside the game with its own
+      live pictures, plus a page of the <strong>new controls</strong> and a <strong>Report a bug</strong> page.</p>
+    </div>
+    <figure><img src="shots/help.webp" width="1280" height="720" loading="lazy" alt="The in-game Help window open on its General page, with tabs for Tips and Hints, Bionicle Decoder, New Controls and Report a bug."><figcaption>The Help, open on its General page.</figcaption></figure>
+  </div>
+
+  <h3>Fixed from the original</h3>
+  <ul>
+    <li>The astrologer's sundial quest can no longer be repeated by placing the gnomon and talking to the Tohunga again.</li>
+    <li>The Kini-Nui Tohunga cutscenes no longer play again, and a small bug in the Kini-Nui battle is fixed.</li>
+    <li>Looping background sounds no longer stop if you wait in one place for a long time.</li>
+    <li>Vakama's eye no longer shows over his mask in parts of the final Vakama cutscene.</li>
+    <li>Many small mistakes in the artwork are fixed: gaps, misplaced pieces and wrong colors.</li>
+  </ul>
+
+  <h3>If something goes wrong</h3>
+  <p>If the game crashes or stops responding, it writes what happened to a file in the <code>logs</code> folder beside
+  the game. Please <a href="https://github.com/Vortyne/OpenMNOG/issues/new?template=bug_report.yml">report it</a> with
+  that file attached. In the game, Help &gt; Report a bug opens the form too.</p>
+  <p>If the screen goes black for a second or two when switching between fullscreen and a window, open
+  <code>OpenMNOG.ini</code> in the game's folder and set <code>TallerFullscreen=1</code>.</p>
+
+  <h3>More</h3>
+  <ul>
+    <li><a href="https://github.com/Vortyne/OpenMNOG/releases">Every version and what changed in it</a></li>
+    <li><a href="https://github.com/Vortyne/OpenMNOG">The source code</a></li>
+  </ul>
+  <p>The Mata Nui Online Game is by Templar Studios for LEGO. OpenMNOG is a fan project, not made or endorsed by LEGO.</p>
+</section>
+</main>
+
+<script>
+// Tabs: each one's panel and scenery shown, the others hidden; the address says which (#graphics), so a tab can be
+// linked to and the browser's back button goes back through them.
+const TABS = ['overview', 'graphics', 'gameplay', 'audio', 'tweaks', 'help'];
+const tabs = TABS.map(t => document.getElementById('tab-' + t));
+const backdrops = Object.fromEntries([...document.querySelectorAll('.backdrop img')].map(i => [i.dataset.tab, i]));
+
+function scenery(name) {
+  const img = backdrops[name];
+  if (!img.src) img.src = `bg/${name}.svg`;
+  return img;
+}
+
+function show(name, focus) {
+  if (!TABS.includes(name)) name = 'overview';
+  TABS.forEach((t, i) => {
+    const on = t === name;
+    tabs[i].setAttribute('aria-selected', on);
+    tabs[i].tabIndex = on ? 0 : -1;
+    document.getElementById('panel-' + t).hidden = !on;
+  });
+  document.body.dataset.tab = name;
+  const img = scenery(name);
+  const reveal = () => { for (const i of Object.values(backdrops)) i.classList.toggle('shown', i === img); };
+  if (img.complete) reveal(); else img.addEventListener('load', reveal, { once: true });
+  if (focus) tabs[TABS.indexOf(name)].focus();
+}
+
+function go(name) {
+  if (location.hash !== '#' + name) history.pushState(null, '', '#' + name);
+  show(name);
+  window.scrollTo({ top: 0 });
+}
+
+tabs.forEach((tab, i) => {
+  tab.addEventListener('click', () => go(TABS[i]));
+  // Left and right arrows move between tabs, Home and End to the first and last.
+  tab.addEventListener('keydown', e => {
+    const n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+    if (n === undefined) return;
+    e.preventDefault();
+    const t = TABS[(n + TABS.length) % TABS.length];
+    go(t);
+    tabs[TABS.indexOf(t)].focus();
+  });
+});
+// Links to a tab within the page (the overview's cards, "see Gameplay").
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && TABS.includes(a.getAttribute('href').slice(1))) { e.preventDefault(); go(a.getAttribute('href').slice(1)); }
+});
+addEventListener('popstate', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+// The other tabs' scenery loaded once the page is up, so switching shows it at once.
+addEventListener('load', () => setTimeout(() => TABS.forEach(scenery), 300));
+</script>
+</body>
+</html>
