@@ -220,6 +220,7 @@ public sealed class SoundRefDoc
     /// <summary>In/out points in 44.1 kHz samples.</summary>
     public long? In { get; set; }
     public long? Out { get; set; }
+    /// <summary>Times it plays; -1: over and over until it's stopped.</summary>
     public int? Loops { get; set; }
     /// <summary>[pos44, leftLevel(0..32768), rightLevel] triples.</summary>
     public List<long[]>? Envelope { get; set; }

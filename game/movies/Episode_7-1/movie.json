@@ -1788,7 +1788,7 @@
           {"place": 8, "id": 36, "move": true, "matrix": [1, 0, 0, 1, 0, 0]},
           {"place": 9, "id": 35, "matrix": [-2.583069, 0, 0, 2.583069, 1319.55, -430.8], "ratio": 0.002258}
         ],
-        "sounds": [{"id": 37, "loops": 99}, {"id": 18, "stop": true}, {"id": 14, "stop": true}, {"id": 13, "stop": true}]
+        "sounds": [{"id": 37, "loops": -1}, {"id": 18, "stop": true}, {"id": 14, "stop": true}, {"id": 13, "stop": true}]
       },
       {},
       {},
@@ -3308,7 +3308,7 @@
           {"place": 8, "id": 76, "move": true, "matrix": [1, 0, 0, 1, 0, 0]},
           {"place": 9, "id": 35, "matrix": [2.583069, 0, 0, 2.583069, -482.15, -430.8], "ratio": 0.008743}
         ],
-        "sounds": [{"id": 37, "loops": 99}, {"id": 18, "stop": true}, {"id": 14, "stop": true}, {"id": 13, "stop": true}]
+        "sounds": [{"id": 37, "loops": -1}, {"id": 18, "stop": true}, {"id": 14, "stop": true}, {"id": 13, "stop": true}]
       },
       {},
       {},

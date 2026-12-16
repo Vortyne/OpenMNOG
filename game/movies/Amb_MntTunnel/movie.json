@@ -10,7 +10,7 @@
   "timeline": {
     "frameCount": 2,
     "frames": [
-      {"sounds": [{"id": 1, "loops": 20, "envelope": [[0, 0, 0], [220460, 5174, 6036]]}]},
+      {"sounds": [{"id": 1, "loops": -1, "envelope": [[0, 0, 0], [220460, 5174, 6036]]}]},
       {"scripts": ["scripts/frame2.as"]}
     ]
   }

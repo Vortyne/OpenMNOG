@@ -473,6 +473,10 @@ public sealed class RenderContext(SKCanvas canvas, SKMatrix baseMatrix, Player p
         }
         // A scale still being drawn: the nearest one ready meanwhile.
         cached ??= image.VectorCache.OrderBy(kv => Math.Abs(kv.Key - scale)).Select(kv => kv.Value).FirstOrDefault();
+        // None ready yet (the picture just appeared): the frame isn't shown with the photo, Player.Render waits for
+        // it (once a picture: one whose vector art fails isn't waited for again).
+        if (cached == null && image.VectorPending.Count > 0)
+            lock (FirstWaited) if (FirstWaited.Add(image)) VectorFirstPending = true;
         if (cached != null)
         {
             using var paint = new SKPaint();
@@ -541,6 +545,10 @@ public sealed class RenderContext(SKCanvas canvas, SKMatrix baseMatrix, Player p
 
     /// <summary>Vector images being drawn in the background (the scene crossfade waits for them).</summary>
     public static int VectorImagesPending;
+
+    /// <summary>Set while drawing when a picture had no vector art ready at all (Player.Render then waits and redraws).</summary>
+    public static bool VectorFirstPending;
+    static readonly HashSet<ImageAsset> FirstWaited = [];
 
     /// <summary>
     /// A bitmap fill whose image is a live backdrop (Player.Backdrop): the scene it came from, zoomed into the

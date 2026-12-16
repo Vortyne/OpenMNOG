@@ -521,6 +521,14 @@ public sealed class HelpMenu
             float cx = r.Left + cellW * (i % 13 + 0.5f), rowTop = r.Top + rowH * (i / 13);
             float cy = rowTop + rowH * 0.62f;
             canvas.DrawText(letter.ToString(), cx - font.MeasureText(letter.ToString()) / 2, rowTop + rowH * 0.3f, font, letters);
+            DrawMatoranLetter(canvas, letter, cx, cy, radius, ink);
+        }
+    }
+
+    /// <summary>A letter's symbol, as the decoder's tablet has it (a circle of that radius, with lines and small rings).</summary>
+    public static void DrawMatoranLetter(SKCanvas canvas, char letter, float cx, float cy, float radius, SKPaint ink)
+    {
+        {
             canvas.DrawCircle(cx, cy, radius, ink);
             SKPoint P(float x, float y) => new(cx + x * radius, cy + y * radius);
             void Line(float x1, float y1, float x2, float y2) => canvas.DrawLine(P(x1, y1), P(x2, y2), ink);
@@ -528,7 +536,7 @@ public sealed class HelpMenu
             void Across(float y) { float w = MathF.Sqrt(1 - y * y); Line(-w, y, w, y); }
             void Dot(float x, float y) => canvas.DrawCircle(P(x, y), radius * 0.13f, ink);
             const float D = 0.7071f;
-            switch (letter)
+            switch (char.ToUpperInvariant(letter))
             {
                 case 'A': Dot(-0.35f, 0.55f); break;
                 case 'B': Dot(0, -0.55f); Dot(0, 0.55f); break;

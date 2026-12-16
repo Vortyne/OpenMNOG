@@ -107,7 +107,9 @@ Each frame may have:
   a timeline looping back to a frame with `from` ops carries on from what's shown, as the next frame would.
 - `scripts`: files run, in order, after the frame's display list is in place.
 - `sounds`: `{"id", "stop"?, "noMultiple"?, "in"?, "out"? (44.1 kHz samples), "loops"?, "envelope"?:
-  [[pos44, left 0..32768, right], ...]}`.
+  [[pos44, left 0..32768, right], ...]}`. `loops` -1: played over and over until the game stops it (its own `stop`,
+  stopAllSounds, its movie unloaded), in place of the original's large counts (99, 999, ...) for sounds meant to go on
+  while a frame waits, which ran out if you waited long enough.
 
 Going to a frame produces exactly the display list a sequential play would have reached; objects that
 persist across the jump keep their identity (and any changes scripts made to them).
@@ -174,6 +176,10 @@ kept beside it (`tweaks/<key>/`, named by the image symbols' `file`). Made by th
 wrongly drawn copy; `tools/pakari_tweak.py` made the one carving's, from a redrawn mask's SVG), and
 `tools/ruru_tweak.py` (each copy of the Ruru listed in `tools/ruru_copies.json` redrawn as the game's other drawing
 of it, fitted and recoloured to the copy; its eye shapes also in Color consistency's colour, under `with`).
+Color consistency also carries hand-made fixes of Kopaka's mask drawn mirrored (facing the wrong way): Episode_9-3's
+`frames` 67, 106-132 and 1773 (the lineup's red silhouettes, shown frames 67-166 and 1773-1802: the right-facing drawing #829 in place of the flipped #134)
+and Episode_7-2's whole `colors.json` (Matoro in the snow shot, frames 1259-1294: the rear view redrawn to face right,
+symbols 511-513); regenerating these files from the MNOGIM patches would drop them.
 
 **`backdrop.json`** — live backdrops: an image (`image`) replaced by a live copy of a scene (`scene`, `frame`,
 `layers`, `zoom`/`x`/`y`, `blur`, `clip`, `overlay`, `if`, ...), as the chronicle's pictures are.

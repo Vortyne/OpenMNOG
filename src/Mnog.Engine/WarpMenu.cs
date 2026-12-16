@@ -15,7 +15,7 @@ public sealed class WarpMenu
     int _selected, _scroll;
 
     const int Rows = 15;
-    const float RowHeight = 19, Width = 300, Left = 385 - Width / 2, Top = 28;
+    const float RowHeight = 19, Width = 440, Left = 385 - Width / 2, Top = 28;
     const float ListTop = Top + 52;
     static float Height => 52 + Rows * RowHeight + 24;
 
@@ -41,12 +41,15 @@ public sealed class WarpMenu
     void Refilter()
     {
         var words = _filter.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        // Names starting with the filter come first ("V.1" lists V.1-S before IV.1-N).
-        _shown = _all.Where(n => words.All(w => n.Contains(w, StringComparison.OrdinalIgnoreCase)))
+        // (By the scene's name too: "ta-koro".) Names starting with the filter come first ("V.1" lists V.1-S before IV.1-N).
+        _shown = _all.Where(n => words.All(w => n.Contains(w, StringComparison.OrdinalIgnoreCase) || Label(n).Contains(w, StringComparison.OrdinalIgnoreCase)))
             .OrderBy(n => words.Length > 0 && n.StartsWith(words[0], StringComparison.OrdinalIgnoreCase) ? 0 : 1).ToList();
         _selected = 0;
         _scroll = 0;
     }
+
+    /// <summary>The scene's name (scene-names.json: "Ta-Koro", "Gali vs. Tarakava"), or "".</summary>
+    string Label(string scene) => _player.SceneNames.TryGetValue(scene, out var n) && n.Length > 0 ? n[0] : "";
 
     void Select(int i)
     {
@@ -132,6 +135,15 @@ public sealed class WarpMenu
             canvas.DrawText(name, Left + 12, y + 14, _font, _text);
             string kind = Player.WarpKind(name);
             canvas.DrawText(kind, Left + Width - 12, y + 14, SKTextAlign.Right, _font, _dim);
+            // Its name, in a column after the codes (or after a long code), cut short before the kind.
+            string label = Label(name);
+            if (label.Length > 0)
+            {
+                float x = Math.Max(Left + 110, Left + 12 + _font.MeasureText(name) + 12);
+                float room = Left + Width - 12 - _font.MeasureText(kind) - 12 - x;
+                while (label.Length > 1 && _font.MeasureText(label) > room) label = label[..^2] + "…";
+                if (room > 20) canvas.DrawText(label, x, y + 14, _font, _accent);
+            }
         }
         if (_shown.Count > Rows)
         {

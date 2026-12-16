@@ -20,7 +20,7 @@ public sealed class AudioMixer
         public double Step;          // source frames per output frame
         public double Pos;           // current source frame
         public double Start, End;    // source frame range of one loop
-        public int LoopsLeft;
+        public int LoopsLeft;        // plays left; -1: loops until stopped
         public long Played;          // output frames played (for envelopes)
         public List<long[]>? Envelope;
         public object? Owner;        // stream sounds: the clip playing them
@@ -137,7 +137,8 @@ public sealed class AudioMixer
         if (r.Out is long outPt && !(whole && outPt >= game.Doc.Samples * 44100 / Math.Max(1, game.Doc.Rate)))
             inst.End = Math.Min(inst.End, outPt * toSource);
         inst.Pos = inst.Start;
-        inst.LoopsLeft = Math.Max(1, r.Loops ?? 1);
+        // (Loops -1: until the game stops it, for the sounds meant to go on for as long as a frame waits.)
+        inst.LoopsLeft = r.Loops < 0 ? -1 : Math.Max(1, r.Loops ?? 1);
         inst.Envelope = noEnvelope ? null : r.Envelope;
         inst.Source = source;
         inst.HqGroup = hqGroup;
@@ -316,7 +317,7 @@ public sealed class AudioMixer
             {
                 if (s.Pos >= s.End)
                 {
-                    if (--s.LoopsLeft <= 0) { done = true; break; }
+                    if (s.LoopsLeft > 0 && --s.LoopsLeft == 0) { done = true; break; }
                     s.Pos = s.Start + (s.Pos - s.End);
                 }
                 int i0 = (int)s.Pos;

@@ -1766,6 +1766,22 @@ public sealed class Player
     static bool IsMovie(string name) => name.StartsWith("Episode", StringComparison.OrdinalIgnoreCase);
     static bool IsMinigame(string name) => name.StartsWith("Game_", StringComparison.OrdinalIgnoreCase);
 
+    /// <summary>game/files/scene-names.json: {"scene": ["area", "number"]} (the save slots' and the warp menu's labels).</summary>
+    public Dictionary<string, string[]> SceneNames => _sceneNames ??= ReadSceneNames();
+    Dictionary<string, string[]>? _sceneNames;
+
+    Dictionary<string, string[]> ReadSceneNames()
+    {
+        var names = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+        try
+        {
+            var read = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(Path.Combine(GameDir, "files", "scene-names.json")));
+            foreach (var (scene, name) in read ?? []) names[scene] = name;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
+        return names;
+    }
+
     public static string WarpKind(string name) => IsMovie(name) ? "cutscene" : IsMinigame(name) ? "minigame" : "scene";
 
     /// <summary>Scenes (area numeral first), then cutscenes and minigames.</summary>
@@ -2006,8 +2022,52 @@ public sealed class Player
 
     // ---- Skip button (cutscenes) ----
 
-    /// <summary>The Skip button's place on the bottom bar's empty left end (stage pixels).</summary>
-    static readonly SKRect SkipRect = new(10, 436, 74, 462);
+    /// <summary>
+    /// The Skip button's place on the bottom bar's empty left end (stage pixels), as wide as its label in the language
+    /// chosen, or the word in the Bionicle letters, needs.
+    /// </summary>
+    SKRect SkipRect
+    {
+        get
+        {
+            var (label, _, letters) = SkipMeasure();
+            float content = Math.Max(label + SkipGap + SkipArrow, letters.Length * SkipStep - (SkipStep - 2 * SkipRadius));
+            return new SKRect(10, 436, 10 + Math.Max(64, content + 12), 462);
+        }
+    }
+
+    const float SkipArrow = 6, SkipGap = 5, SkipRadius = 6, SkipStep = 14;
+    (string Key, float Width, float Shift, string Letters) _skipMeasured;
+
+    /// <summary>
+    /// The label as drawn: its width, how far right of where it's placed it shows (a translation is centred on the
+    /// English label's width, see RenderContext.DrawTranslated), and the word in capitals A-Z for the Bionicle letters.
+    /// </summary>
+    (float Width, float Shift, string Letters) SkipMeasure()
+    {
+        string word = Lang.T("Skip");
+        if (_skipMeasured.Key != word)
+        {
+            float width, shift = 0;
+            if (SkipLabel() is var (normal, _) && normal.Doc.Runs is [var run])
+            {
+                float english = (float)run.Advances.Sum();
+                width = english;
+                if (Lang.Has(run.Text ?? "", out var text))
+                {
+                    using var font = new SKFont(MenuTypeface, (float)run.Size * 1.25f);
+                    width = font.MeasureText(text);
+                    width = Math.Min(width, Math.Max(english, 280));
+                    shift = (english - width) / 2;
+                }
+            }
+            else width = _skipFont.MeasureText(word);
+            // (Ü as U, é as E: the letters without their accents.)
+            var letters = new string(word.Normalize(System.Text.NormalizationForm.FormD).ToUpperInvariant().Where(c => c is >= 'A' and <= 'Z').ToArray());
+            _skipMeasured = (word, width, shift, letters);
+        }
+        return (_skipMeasured.Width, _skipMeasured.Shift, _skipMeasured.Letters);
+    }
 
     MovieClip? Cutscene => GetLevel(1)?.ChildByName("holder") is MovieClip { Removed: false } h && IsMovie(h.Movie.Name) ? h : null;
 
@@ -2140,7 +2200,13 @@ public sealed class Player
     readonly SKPaint _skipBack = new() { Color = new SKColor(0x33, 0x33, 0x33), IsAntialias = true };
     readonly SKPaint _skipBorder = new() { Color = new SKColor(0x99, 0x99, 0x99), Style = SKPaintStyle.Stroke, StrokeWidth = 2, IsAntialias = true };
     readonly SKPaint _skipText = new() { Color = new SKColor(0xFF, 0x99, 0x00), IsAntialias = true };
-    readonly SKPaint _skipTextLit = new() { Color = SKColors.White, IsAntialias = true };
+    readonly SKPaint _skipBorderDotted = new()
+    {
+        Color = new SKColor(0x99, 0x99, 0x99), Style = SKPaintStyle.Stroke, StrokeWidth = 1.5f, IsAntialias = true,
+        PathEffect = SKPathEffect.CreateDash([2, 3], 0),
+    };
+    // (The outline's grey, faint.)
+    readonly SKPaint _skipMatoran = new() { Color = new SKColor(0x99, 0x99, 0x99, 0x80), Style = SKPaintStyle.Stroke, StrokeWidth = 1, IsAntialias = true };
     readonly SKFont _skipFont = new(SKTypeface.FromFamilyName("Arial", SKFontStyle.Bold) ?? SKTypeface.Default, 13);
 
     /// <summary>The "Skip" label the settings patch adds to the overlay, in the dialogs' font (normal, lit).</summary>
@@ -2803,29 +2869,35 @@ public sealed class Player
         canvas.DrawText(m.Text, box.Left + 16, box.MidY + 6, font, text);
     }
 
-    /// <summary>Drawn like the settings dialog's buttons: grey box and border, orange label (white when pointed at).</summary>
+    /// <summary>
+    /// Kept out of the way: a dotted outline, see-through inside, around SKIP faintly in the Bionicle letters (the Help
+    /// decoder's). Pointed at, drawn like the settings dialog's buttons: grey box and border, orange label.
+    /// </summary>
     void DrawSkip(SKCanvas canvas, Render.RenderContext ctx, SKMatrix baseMatrix)
     {
-        canvas.DrawRect(SkipRect, _skipBack);
-        canvas.DrawRect(SkipRect, _skipBorder);
-        bool lit = SkipRect.Contains(MouseStage);
-        var paint = lit ? _skipTextLit : _skipText;
-        const float arrow = 6, gap = 5;
-        float y = SkipRect.MidY, x, textWidth;
-        if (SkipLabel() is var (normal, litText))
+        var rect = SkipRect;
+        var (textWidth, shift, letters) = SkipMeasure();
+        if (!rect.Contains(MouseStage))
         {
-            textWidth = normal.Bounds.Width;
-            x = SkipRect.MidX - (textWidth + gap + arrow) / 2;
+            canvas.DrawRect(rect, _skipBorderDotted);
+            for (int i = 0; i < letters.Length; i++)
+                HelpMenu.DrawMatoranLetter(canvas, letters[i], rect.MidX + (i - (letters.Length - 1) / 2f) * SkipStep, rect.MidY, SkipRadius, _skipMatoran);
+            return;
+        }
+        canvas.DrawRect(rect, _skipBack);
+        canvas.DrawRect(rect, _skipBorder);
+        var paint = _skipText;
+        const float arrow = SkipArrow, gap = SkipGap;
+        float y = rect.MidY;
+        // (Where the label shows from.)
+        float x = rect.MidX - (textWidth + gap + arrow) / 2;
+        if (SkipLabel() is var (normal, _))
+        {
             // Baseline so the capitals sit centred (cap height is about 0.8 em).
-            ctx.DrawText(lit ? litText : normal, SKMatrix.CreateTranslation(x, y + (float)normal.Doc.Runs[0].Size * 0.4f), CxForm.Identity);
+            ctx.DrawText(normal, SKMatrix.CreateTranslation(x - shift, y + (float)normal.Doc.Runs[0].Size * 0.4f), CxForm.Identity);
             canvas.SetMatrix(baseMatrix);
         }
-        else
-        {
-            textWidth = _skipFont.MeasureText(Lang.T("Skip"));
-            x = SkipRect.MidX - (textWidth + gap + arrow) / 2;
-            canvas.DrawText(Lang.T("Skip"), x, y + 4.5f, SKTextAlign.Left, _skipFont, paint);
-        }
+        else canvas.DrawText(Lang.T("Skip"), x, y + 4.5f, SKTextAlign.Left, _skipFont, paint);
         using var tri = new SKPath();
         tri.MoveTo(x + textWidth + gap, y - 4.5f);
         tri.LineTo(x + textWidth + gap + arrow, y);
@@ -2851,7 +2923,18 @@ public sealed class Player
     /// <param name="t">Smooth mode: how far (0..1) the display is from the previous game frame to the current one.</param>
     public void Render(SKCanvas canvas, int width, int height, float t = 1)
     {
+        Mnog.Engine.Render.RenderContext.VectorFirstPending = false;
         RenderView(canvas, width, height, t);
+        // A picture's vector art wanted for the first time (a scene, the Chronicle's pictures): not shown as the photo
+        // it replaces for a frame or two, but waited for (two seconds at most) and the view drawn again.
+        for (int again = 0; again < 3 && Mnog.Engine.Render.RenderContext.VectorFirstPending && !_capturing && !_picturing; again++)
+        {
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (Volatile.Read(ref Mnog.Engine.Render.RenderContext.VectorImagesPending) > 0 && waited.ElapsedMilliseconds < 2000) Thread.Sleep(5);
+            Mnog.Engine.Render.RenderContext.VectorFirstPending = false;
+            Log($"vector art: frame held {waited.ElapsedMilliseconds} ms for new pictures");
+            RenderView(canvas, width, height, t);
+        }
         // Starting: drawn (so its vector sand gets made) but hidden until ready.
         if (!_started && !_capturing && !_picturing && StartupHidden())
         {

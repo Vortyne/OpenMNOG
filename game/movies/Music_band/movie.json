@@ -18,7 +18,7 @@
     "frames": [
       {
         "sounds": [
-          {"id": 1, "loops": 100, "envelope": [[0, 12072, 11785]]},
+          {"id": 1, "loops": -1, "envelope": [[0, 12072, 11785]]},
           {
             "id": 2,
             "loops": 100,

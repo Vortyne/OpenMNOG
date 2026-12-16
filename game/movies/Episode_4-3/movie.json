@@ -21220,7 +21220,7 @@
       },
       {
         "ops": [{"place": 7, "move": true, "ratio": 0.066667}],
-        "sounds": [{"id": 185, "loops": 99, "envelope": [[0, 2153, 1913]]}, {"id": 186, "envelope": [[0, 15547, 16743]]}]
+        "sounds": [{"id": 185, "loops": -1, "envelope": [[0, 2153, 1913]]}, {"id": 186, "envelope": [[0, 15547, 16743]]}]
       },
       {"ops": [{"place": 7, "move": true, "ratio": 0.133333}]},
       {"ops": [{"place": 7, "move": true, "ratio": 0.2}]},

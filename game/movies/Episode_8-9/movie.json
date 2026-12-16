@@ -3420,7 +3420,7 @@
           {"place": 128, "id": 49, "matrix": [0.999878, 0, 0, 0.999878, 377.15, 209.05]}
         ],
         "scripts": ["scripts/frame1.as"],
-        "sounds": [{"id": 50, "loops": 999, "envelope": [[0, 0, 0], [12240, 7893, 6219]]}]
+        "sounds": [{"id": 50, "loops": -1, "envelope": [[0, 0, 0], [12240, 7893, 6219]]}]
       },
       {"scripts": ["scripts/frame2.as"]},
       {},

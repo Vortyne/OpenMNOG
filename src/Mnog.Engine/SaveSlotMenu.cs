@@ -63,21 +63,8 @@ public sealed class SaveSlotMenu
         _page = (_current - 1) / PerPage;
     }
 
-    /// <summary>game/files/scene-names.json: {"scene": ["area", "number"]}, shown on a slot without a picture.</summary>
-    Dictionary<string, string[]> Names => _names ??= ReadNames();
-    Dictionary<string, string[]>? _names;
-
-    Dictionary<string, string[]> ReadNames()
-    {
-        var names = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
-        try
-        {
-            var read = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string[]>>(File.ReadAllText(Path.Combine(_player.GameDir, "files", "scene-names.json")));
-            foreach (var (scene, name) in read ?? []) names[scene] = name;
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { }
-        return names;
-    }
+    /// <summary>The scenes' names (Player.SceneNames), shown on a slot without a picture.</summary>
+    Dictionary<string, string[]> Names => _player.SceneNames;
 
     void Reload()
     {

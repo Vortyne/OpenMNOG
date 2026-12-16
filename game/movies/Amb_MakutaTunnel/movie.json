@@ -19,7 +19,7 @@
       {},
       {},
       {},
-      {"sounds": [{"id": 2, "loops": 10, "envelope": [[0, 0, 0], [76456, 32768, 32768]]}]},
+      {"sounds": [{"id": 2, "loops": -1, "envelope": [[0, 0, 0], [76456, 32768, 32768]]}]},
       {"scripts": ["scripts/frame8.as"]}
     ]
   }
