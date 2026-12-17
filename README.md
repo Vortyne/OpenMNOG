@@ -2,6 +2,9 @@
 
 A native, Flash-free version of the *Mata Nui Online Game* (LEGO / Templar Studios, 2001), with widescreen,
 smooth motion and other enhancements.
+### [**Download Now**](https://vortyne.github.io/OpenMNOG/)
+### [**What was changed?**](https://vortyne.github.io/OpenMNOG/features/)
+
 
 The original SWF files were converted once into an open, readable format: vector shapes as SVG path data, sounds
 as Ogg Vorbis, scripts as readable ActionScript-style source. A new engine (C# / .NET, SkiaSharp, SDL2) plays that
