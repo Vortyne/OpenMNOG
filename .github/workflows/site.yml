@@ -19,12 +19,11 @@ concurrency:
   group: pages
   cancel-in-progress: true
 
+# Built and deployed in two jobs (as GitHub's own Pages workflow is): deploying in the same job, straight after the
+# upload, sometimes found no "github-pages" artifact yet.
 jobs:
-  deploy:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - name: Assemble the pages and the sounds
@@ -48,5 +47,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
