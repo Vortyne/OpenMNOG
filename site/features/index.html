@@ -30,7 +30,7 @@ body { margin: 0; min-height: 100vh; background: #1b1a17; color: var(--ink); fon
 .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
 .backdrop img.shown { opacity: 1; }
 
-header { position: sticky; top: 0; z-index: 2; background: var(--head); transition: background-color .6s; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+header { position: sticky; top: 0; z-index: 2; background: var(--head); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); transition: background-color .6s, opacity .4s, visibility .4s; }
 .bar { max-width: 1480px; margin: 0 auto; padding: 0 20px; display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; min-height: 58px; }
 .bar img { height: 34px; width: auto; display: block; }
 .bar h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
@@ -47,8 +47,32 @@ header { position: sticky; top: 0; z-index: 2; background: var(--head); transiti
 [role="tab"][aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
 [role="tab"]:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 
-/* The scenery left clear above the text, so each tab opens on its place. */
-main { max-width: 1100px; margin: 0 auto; padding: clamp(90px, 34vh, 380px) 20px 60px; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 20px 60px; transition: opacity .4s, visibility .4s; }
+
+/* The Akaku: its x-ray vision hides the text to see the scenery whole (its lenses lit while on). */
+.xray { position: fixed; top: calc(var(--head-h, 58px) + 12px); right: 18px; z-index: 3; width: 88px; height: 88px; padding: 4px;
+  border: 0; border-radius: 50%; background: none; cursor: pointer; --xr-line: #fff; }
+.xray:focus-visible { outline: 2px solid var(--xr-line); outline-offset: 2px; }
+.xray svg { display: block; width: 100%; height: 100%; fill: none; stroke-linejoin: round; overflow: visible; }
+.xray .line, .xray .lens { stroke: var(--xr-line); stroke-width: 2.2; transition: stroke .6s, fill .3s, stroke-width .2s; }
+.xray:hover .line, .xray:hover .lens { stroke-width: 2.8; }
+.xray .lens { fill: transparent; }
+/* On: the scopes and the eye light up. */
+.xray[aria-pressed="true"] .lens { fill: #4cc9ff; stroke: #4cc9ff; }
+/* The line in each tab's scenery: dark on a light sky, light on dark rock. */
+body[data-tab="overview"] .xray, body[data-tab="graphics"] .xray { --xr-line: #10303c; }
+body[data-tab="gameplay"] .xray { --xr-line: #e6ffd2; }
+body[data-tab="audio"] .xray { --xr-line: #fff; }
+body[data-tab="tweaks"] .xray { --xr-line: #ffb347; }
+body[data-tab="help"] .xray { --xr-line: #2a1a06; }
+body.xray-on main, body.xray-on header { opacity: 0; visibility: hidden; }
+html.xray-on { overflow: hidden; }
+/* No room beside the text (1060px wide in the middle) for it: left out, and the text shown if it was on. */
+@media (max-width: 1339px) {
+  .xray { display: none; }
+  body.xray-on main, body.xray-on header { opacity: 1; visibility: visible; }
+  html.xray-on { overflow: auto; }
+}
 section[role="tabpanel"] { background: var(--panel); transition: background-color .6s; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); box-shadow: 0 6px 30px rgba(0, 0, 0, .45); border: 1px solid var(--line); border-radius: 10px; padding: 28px clamp(18px, 4vw, 44px) 36px; }
 section[hidden] { display: none; }
 h2 { margin: 0 0 6px; font-size: 30px; line-height: 1.2; }
@@ -121,7 +145,7 @@ figure.narrow { max-width: 804px; }
   h2.matoran { min-height: 38px; }
   .subtitle { font-size: 18px; }
 }
-@media (prefers-reduced-motion: reduce) { .backdrop img, header, section[role="tabpanel"], h2.matoran > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .backdrop img, header, main, .xray .line, .xray .lens, section[role="tabpanel"], h2.matoran > * { transition: none; } }
 </style>
 </head>
 <body data-tab="overview">
@@ -149,6 +173,11 @@ figure.narrow { max-width: 804px; }
     <a class="back" href="../">Back to the download</a>
   </div>
 </header>
+
+<button class="xray" type="button" aria-pressed="false" title="X-ray vision: hide the text to see the scenery" aria-label="X-ray vision: hide the text to see the scenery">
+  <!-- Kopaka's Akaku, traced from the game's own drawing (Episode_7-2). -->
+  <svg aria-hidden="true" focusable="false" viewBox="-60 -96 121 116"><defs><path id="akaku" d="M-48.6 -3.2 L-50.5 -4.8 L-48.2 -7.5 Q-46 -5.7 -43.3 -4.6 Q-40.6 -3.5 -37.6 -3.2 L-34 -3.5 Q-31.1 1.1 -28.3 3.4 L-25.4 5.7 L-24.5 6.3 L-22.1 8.1 L-16.6 11.5 Q-13.8 13 -10.8 14.1 L-5.8 15.3 L0.6 16.1 Q3 16.4 5.5 16.1 L12 15.2 L18.8 13.2 Q20.8 12.4 22.6 11.4 Q25.4 9.8 28.1 7.8 L31.3 5.3 L32.5 4.5 L37.2 0.9 L38.7 -0.2 L42 -3.4 Q44.3 -6 44.9 -7.7 Q45.5 -9.3 45.1 -10.8 L43 -15.7 Q40.6 -21.2 37.1 -26.2 L32.2 -32.4 L31.1 -33.5 Q27.3 -37.9 20.9 -40 L10.8 -35.1 L8.2 -33.9 L8.1 -33.8 L4.9 -32.4 Q4.3 -42.9 -0.6 -54.1 L-1.6 -54.4 Q9.1 -52.8 17.8 -59.8 Q7.3 -65.5 -5.2 -63.2 L-5.4 -63.6 L-8.7 -68.5 L-0.8 -69.8 Q9.9 -70.7 20 -66.8 L22.6 -66.6 Q24.4 -67.2 25.1 -69.4 L25.3 -70 L22.2 -71.6 Q7.8 -78.3 -8.1 -74.6 L-12.5 -73.4 L-13.7 -74.7 Q-19.1 -80.5 -26.1 -84.5 L-15.9 -88.3 L-9.9 -90.4 L-8.9 -90.3 L-9 -90.7 L-6.3 -91.5 L-0.9 -92.8 L3.6 -93.2 L15 -92.3 L16.9 -92 L21.7 -90.8 Q26.8 -89.4 31.2 -86.7 L37.5 -82 L40.1 -79.6 L43.1 -76.5 Q46.4 -72.8 48.9 -68.7 L52.3 -62.4 L53.4 -60.1 Q55 -56.5 56.1 -52.5 Q57 -49.4 57.5 -46.1 Q58.4 -40.5 57.9 -34.8 Q57.1 -27.1 54.1 -19.9 Q52.2 -15.1 49.4 -10.8 L46.4 -6.5 L46.2 -6.3 Q43.4 -2.8 40.2 0.5 Q35.5 5.1 30 8.8 L27.9 10.2 L24.4 12.2 L22.9 12.9 L16.9 15.4 L12.3 16.6 L5.9 17.4 Q2.6 17.6 -0.6 17.4 L-6.8 16.8 Q-9.8 16.3 -12.9 14.9 L-18 12.7 L-22.4 10.4 Q-25.1 9.2 -34.8 0.1 L-38.1 0.3 L-42.6 -0.3 Q-44.5 -0.8 -46.3 -1.7 L-48.6 -3.2 Z M-12.5 -73.4 L-8.1 -74.6 Q7.8 -78.3 22.2 -71.6 L25.3 -70 L25.1 -69.4 Q24.4 -67.2 22.6 -66.6 L20 -66.8 L20.1 -66.8 L20 -66.8 Q9.9 -70.7 -0.8 -69.8 L-8.7 -68.5 L-9.4 -68.3 L-11.8 -67.8 L-15.7 -72.3 L-13.4 -73.1 L-12.5 -73.4 Z M-5.2 -63.2 Q7.3 -65.5 17.8 -59.8 Q9.1 -52.8 -1.6 -54.4 L-3.8 -55 L-4 -55 Q-5.8 -55.5 -7.5 -56.3 Q-8.9 -56.9 -10.9 -58.3 Q-11.1 -60.4 -8.1 -62.5 L-5.9 -63 L-5.3 -63.1 L-5.2 -63.2 Z M-21.4 -71.3 L-21.6 -71.5 Q-25.9 -75.7 -31.8 -75.7 Q-37.7 -75.7 -41.9 -71.5 Q-46.1 -67.3 -46.1 -61.4 Q-46.1 -55.5 -41.9 -51.2 L-41.4 -50.8 Q-37.4 -47.1 -31.8 -47.1 Q-25.9 -47.1 -21.6 -51.2 Q-18.2 -54.8 -17.6 -59.5 L-17.5 -61.4 Q-17.5 -67.2 -21.4 -71.3 Z M-46.6 -11.1 L-46 -10.4 Q-42 -7 -36.5 -7 Q-30.6 -7 -26.4 -11.1 Q-22.2 -15.3 -22.2 -21.2 L-22.3 -22.5 Q-22.7 -27.6 -26.4 -31.4 L-28.2 -32.9 Q-31.9 -35.6 -36.5 -35.5 Q-42.5 -35.5 -46.6 -31.4 Q-50.9 -27.1 -50.9 -21.2 Q-50.9 -15.3 -46.6 -11.1 Z M-18.8 -26.2 Q-16.3 -24.1 -12.9 -24.1 Q-9.2 -24.1 -6.5 -26.7 Q-3.9 -29.4 -3.9 -33 Q-3.9 -36.8 -6.5 -39.4 L-6.6 -39.5 Q-9.2 -42 -12.9 -42 Q-16.6 -42 -19.2 -39.4 Q-21.9 -36.8 -21.9 -33 Q-21.9 -29.4 -19.2 -26.7 L-18.8 -26.2 Z M7.2 2.1 Q9 0.3 9 -2.2 Q9 -4.8 7.2 -6.6 Q5.4 -8.4 2.9 -8.4 Q0.3 -8.4 -1.5 -6.6 Q-3.3 -4.8 -3.3 -2.2 Q-3.3 0.3 -1.5 2.1 Q0.3 4 2.9 4 Q5.4 4 7.2 2.1 Z M42 -3.4 L38.7 -0.2 L37.2 0.9 L32.4 1 L20.1 1.1 Q19.1 -0.7 16.4 -2 L16.3 -3.4 L32.4 -3.4 L42 -3.4 Z M-8.1 9.5 Q-9.8 9.5 -10.9 8.3 Q-12.1 7.2 -12 5.5 Q-12.1 3.9 -10.9 2.8 Q-9.8 1.6 -8.1 1.6 Q-6.5 1.6 -5.3 2.8 Q-4.2 3.9 -4.2 5.5 Q-4.2 7.2 -5.3 8.3 Q-6.5 9.5 -8.1 9.5 Z M18.1 5.8 Q18.1 7.3 16.9 8.6 Q15.8 9.7 14.2 9.7 Q12.5 9.7 11.3 8.6 Q10.2 7.3 10.2 5.8 Q10.2 4.1 11.3 3 Q12.5 1.8 14.2 1.8 Q15.8 1.8 16.9 3 Q18.1 4.1 18.1 5.8 Z M-26.1 -84.5 Q-19.1 -80.5 -13.7 -74.7 L-12.5 -73.4 L-13.4 -73.1 L-15.7 -72.3 L-11.8 -67.8 L-9.4 -68.3 L-8.7 -68.5 L-5.4 -63.6 L-5.3 -63.1 L-5.9 -63 L-8.1 -62.5 Q-11.1 -60.4 -10.9 -58.3 Q-8.9 -56.9 -7.5 -56.3 Q-5.8 -55.5 -4 -55 L-3.8 -55 L-1.6 -54.4 Q3.5 -42.8 4.9 -32.4 L-3.4 -28.6 L-2.5 -30.9 Q-2.1 -31.9 -2.2 -33 Q-2.4 -35.1 -3.1 -37 L-4.5 -39.8 L-5.2 -41 L-8.2 -45.8 L-8.3 -46.1 L-6.5 -46.9 L-8 -50.6 L-9.8 -50 L-11.2 -53.6 L-11.2 -53.8 L-9.4 -54.5 L-10.9 -58.3 L-12.8 -57.5 L-14.3 -61.4 L-12.3 -62 L-13.9 -65.9 L-15.8 -65.2 L-17.4 -68.9 L-15.5 -69.7 L-17.8 -73 L-17.9 -73.2 L-19.9 -72.3 L-20.1 -72.6 L-18.8 -74 L-20.6 -76 L-20.9 -76.1 L-20.8 -75.8 L-22.4 -75.2 L-23.1 -75.5 L-23.2 -75.5 Q-24.6 -76.5 -24.1 -77.9 L-24.2 -77.9 Q-26 -81.2 -28.8 -83.5 L-26.1 -84.5 Z M31.1 -33.5 L32.2 -32.4 L32.3 -15.7 L10.8 -15.7 L10.8 -22.8 Q13.8 -24.6 16.9 -26.1 Q23.8 -29.4 31.1 -31.9 L31.1 -33.5 Z M32.5 4.5 L31.3 5.3 L28.1 7.8 Q25.4 9.8 22.6 11.4 Q20.8 12.4 18.8 13.2 L12 15.2 L5.5 16.1 Q3 16.4 0.6 16.1 L-5.8 15.3 L-10.8 14.1 Q-13.8 13 -16.6 11.5 L-22.1 8.1 L-24.5 6.3 Q-15.4 0.3 -8.6 -8.8 L-9.8 -6.4 Q-10.7 -4.2 -10.8 -1.8 Q-12.8 -1.1 -13.9 0.5 Q-15.5 2.5 -15.6 5 Q-15.6 7 -14.7 8.8 L-14.6 8.8 Q-12.8 11.8 -9.8 12.7 Q-6.8 13.8 -4.5 12.1 L-3.4 11.2 L-3.4 11.3 Q3.2 13.9 8.9 11.2 Q13.1 14.1 17.2 11.6 Q22 8.8 20.7 3 L20.1 1.1 L20.1 1.1 L32.4 1 L32.5 4.5 Z M32.2 -32.4 L37.1 -26.2 Q40.6 -21.2 43 -15.7 L32.3 -15.7 L32.2 -32.4 Z M45.1 -10.8 Q45.5 -9.3 44.9 -7.7 Q44.3 -6 42 -3.4 L32.4 -3.4 L32.4 -10.8 L45.1 -10.8 Z M37.2 0.9 L32.5 4.5 L32.4 1 L37.2 0.9 Z M-42.6 -14.7 Q-40.1 -12.6 -36.8 -12.6 Q-33.1 -12.6 -30.5 -15.2 Q-27.9 -17.8 -27.9 -21.4 Q-27.9 -25.1 -30.5 -27.8 L-31.6 -28.6 M25.3 -70 L25.1 -69.4 Q24.4 -67.2 22.6 -66.6 L20 -66.8 L20.1 -66.8 L20 -66.8 Q9.9 -70.7 -0.8 -69.8 L-8.7 -68.5 M17.8 -59.8 Q9.1 -52.8 -1.6 -54.4 M31.1 -33.5 L32.2 -32.4 L37.1 -26.2 Q40.6 -21.2 43 -15.7 M-9.9 -90.4 L-15.9 -88.3 L-26.1 -84.5 M-50.5 -4.8 L-51 -5.3 Q-52.7 -7.2 -54 -9.3 Q-55.3 -11.6 -56 -14.1 Q-56.6 -16.6 -56.7 -19.1 Q-57 -23.5 -55.1 -27.6 L-53.9 -29.7 Q-50.1 -35 -45.9 -39.8 L-48.1 -44.6 Q-49.6 -48 -50.7 -51.5 Q-52 -55.5 -52.3 -59.9 Q-52.5 -61.9 -52.3 -63.9 Q-52.1 -65.8 -51.6 -67.7 Q-50.5 -71.5 -48.2 -75 Q-46.3 -78 -43.5 -80.1 Q-40.2 -82.5 -36.2 -83.2 L-32.1 -83.7 L-28.8 -83.5 L-26.1 -84.5 M-38.9 -53.2 L-39.9 -54.1 Q-43 -57.4 -43 -61.9 Q-43 -66.5 -39.9 -69.7 Q-36.6 -72.9 -32 -72.9 Q-27.6 -72.9 -24.4 -69.7 L-23.6 -69 M-34 -3.5 L-37.6 -3.2 Q-40.6 -3.5 -43.3 -4.6 Q-46 -5.7 -48.2 -7.5 M40.1 -79.6 L37.5 -82 L31.2 -86.7 Q26.8 -89.4 21.7 -90.8 L16.9 -92 L15 -92.3 L3.6 -93.2 L-0.9 -92.8 L-6.3 -91.5 L-9 -90.7 M45.1 -10.8 Q45.5 -9.3 44.9 -7.7 Q44.3 -6 42 -3.4 L38.7 -0.2 L37.2 0.9 L32.5 4.5 L31.3 5.3 L28.1 7.8 Q25.4 9.8 22.6 11.4 Q20.8 12.4 18.8 13.2 L12 15.2 L5.5 16.1 Q3 16.4 0.6 16.1 L-5.8 15.3 L-10.8 14.1 Q-13.8 13 -16.6 11.5 L-22.1 8.1 L-24.5 6.3 M4 -14.7 L-0.9 -14.1 L-2.7 -13.6 M-2.8 -13.6 Q-3.9 -12.9 -5.1 -12.2 Q-7.2 -10.8 -8.6 -8.8 L-9.8 -6.4 Q-10.7 -4.2 -10.8 -1.8 Q-12.8 -1.1 -13.9 0.5 Q-15.5 2.5 -15.6 5 Q-15.6 7 -14.7 8.8 M32.4 -3.4 L42 -3.4 M16.3 -3.4 L32.4 -3.4 M8.1 -27.5 L8.1 -21.2 L8.1 -15.7 L10.8 -15.7 M4 -14.7 L4.3 -14.9 Q4.7 -15.2 5.2 -15.4 L8.1 -15.7 M10.8 -15.7 L32.3 -15.7 L43 -15.7 M-50.5 -4.8 L-48.6 -3.2 L-46.3 -1.7 Q-44.5 -0.8 -42.6 -0.3 L-38.1 0.3 L-34.8 0.1 Q-25.1 9.2 -22.4 10.4 L-18 12.7 L-12.9 14.9 Q-9.8 16.3 -6.8 16.8 L-0.6 17.4 Q2.6 17.6 5.9 17.4 L12.3 16.6 L16.9 15.4 L22.9 12.9 L24.4 12.2 L27.9 10.2 L30 8.8 Q35.5 5.1 40.2 0.5 Q43.4 -2.8 46.2 -6.3 L46.4 -6.5 L49.4 -10.8 Q52.2 -15.1 54.1 -19.9 Q57.1 -27.1 57.9 -34.8 Q58.4 -40.5 57.5 -46.1 Q57 -49.4 56.1 -52.5 Q55 -56.5 53.4 -60.1 L52.3 -62.4 L48.9 -68.7 Q46.4 -72.8 43.1 -76.5 L40.1 -79.6 M12.2 -10.8 Q9.6 -13.4 6 -14.2 L4 -14.7 M-14.7 8.8 L-14.6 8.8 Q-12.8 11.8 -9.8 12.7 Q-6.8 13.8 -4.5 12.1 L-3.4 11.2 L-3.4 11.3 Q3.2 13.9 8.9 11.2 Q13.1 14.1 17.2 11.6 Q22 8.8 20.7 3 L20.1 1.1 L20.1 1.1 Q19.1 -0.7 16.4 -2 L16.3 -3.4 Q15.1 -7.5 12.2 -10.8 L31.2 -10.9 L32.4 -10.8 L45.1 -10.8 M-23.6 -69 Q-21.1 -66 -21.1 -61.9 Q-21.1 -57.4 -24.4 -54.1 Q-27.6 -51 -32 -50.9 Q-36 -50.9 -38.9 -53.2 M32.4 1 L37.2 0.9 M20.1 1.1 L32.4 1"/></defs><use class="line" href="#akaku"/><path class="lens" d="M-35 -57.4 Q-36.8 -59.4 -36.4 -62 Q-36 -65.1 -34 -66.2 Q-32.1 -67.2 -30.2 -66.8 Q-28.4 -66.3 -27.4 -65.2 Q-24.6 -61.5 -27.7 -58 Q-30.1 -55.6 -33.4 -56.5 Q-34.2 -56.8 -35 -57.4 Z M-42.6 -14.7 L-43 -15.2 Q-45.7 -17.8 -45.6 -21.4 Q-45.7 -25.1 -43 -27.8 Q-40.5 -30.4 -36.8 -30.4 Q-33.9 -30.4 -31.6 -28.6 L-30.5 -27.8 Q-27.9 -25.1 -27.9 -21.4 Q-27.9 -17.8 -30.5 -15.2 Q-33.1 -12.6 -36.8 -12.6 Q-40.1 -12.6 -42.6 -14.7 Z M-16.3 -28.9 L-16.8 -29.4 Q-18.4 -31 -18.4 -33.3 Q-18.4 -35.6 -16.8 -37.2 Q-15.1 -38.9 -12.8 -38.9 Q-10.5 -38.9 -8.8 -37.2 L-8.7 -37.1 Q-7.2 -35.5 -7.2 -33.3 Q-7.2 -31 -8.8 -29.4 Q-10.5 -27.7 -12.8 -27.7 Q-14.8 -27.7 -16.3 -28.9 Z M10.8 -35.1 L20.9 -40 Q27.3 -37.9 31.1 -33.5 L31.1 -31.9 Q23.8 -29.4 16.9 -26.1 L10.8 -26.4 L10.8 -30.1 L10.8 -35.1 Z"/></svg>
+</button>
 
 <main>
 <!-- Overview -->
@@ -475,6 +504,18 @@ document.addEventListener('click', e => {
   if (a && TABS.includes(a.getAttribute('href').slice(1))) { e.preventDefault(); go(a.getAttribute('href').slice(1)); }
 });
 addEventListener('popstate', () => show(location.hash.slice(1)));
+
+// The Akaku button: click to hide the text and see the scenery, again to bring it back. It sits just under the header,
+// however tall that wraps.
+const xray = document.querySelector('.xray');
+xray.addEventListener('click', () => {
+  const on = xray.getAttribute('aria-pressed') !== 'true';
+  xray.setAttribute('aria-pressed', on);
+  document.body.classList.toggle('xray-on', on);
+  document.documentElement.classList.toggle('xray-on', on);
+});
+const header = document.querySelector('header');
+new ResizeObserver(() => document.documentElement.style.setProperty('--head-h', header.offsetHeight + 'px')).observe(header);
 show(location.hash.slice(1));
 // The other tabs' scenery loaded once the page is up, so switching shows it at once.
 addEventListener('load', () => setTimeout(() => TABS.forEach(scenery), 300));
